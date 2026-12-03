@@ -173,11 +173,11 @@ function merge(rawItems) {
     if (!title || title.length < 2)  { skipped++; continue; }
     if (!start || start.length < 10) { skipped++; continue; }
     if (end < cutoffStr)             { skipped++; continue; }
+    const region = extractRegion(venue, title);
     // 3중 중복 체크: 제목 + 날짜 + 지역
     const dk = dedupKey(title, start, region);
     if (existingTitles.has(title) || existingDedupKeys.has(dk)) { skipped++; continue; }
 
-    const region = extractRegion(venue, title);
     const sport  = extractSport(title);
     const coords = REGION_COORDS[region] || REGION_COORDS['기타'];
     const status = calcStatus(start, end);
@@ -220,7 +220,7 @@ function merge(rawItems) {
   try {
     const items = await fetchAll();
     const added = merge(items);
-    process.exit(added > 0 ? 0 : 2);
+    process.exit(0); // 새 대회가 없는 것은 정상 상태 (실패 아님)
   } catch (err) {
     console.error('❌ 오류:', err.message);
     process.exit(1);
