@@ -1,18 +1,20 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Search, Heart, X } from 'lucide-react';
 import { SPORTS_15 } from '@/lib/sports';
-
-const MONTHS = [8,9,10,11,12];
+import { EVENTS } from '@/lib/data';
+import { getMonthOptions } from '@/lib/utils';
 
 export function Header({ showSearch=false }: { showSearch?: boolean }) {
   const router = useRouter();
   const [activeSport, setActiveSport] = useState('전체');
   const [region, setRegion] = useState('');
   const [month, setMonth] = useState('');
+  const [monthOptions, setMonthOptions] = useState<{value:string;label:string}[]>([]);
+  useEffect(() => { setMonthOptions(getMonthOptions(EVENTS.map(e => e.start))); }, []);
   const [sportSel, setSportSel] = useState('전체');
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
@@ -135,7 +137,7 @@ export function Header({ showSearch=false }: { showSearch?: boolean }) {
                     className="px-3 py-3 rounded-xl text-[13px] outline-none"
                     style={{background:'rgba(255,255,255,.08)', color:'#fff', border:'0.5px solid rgba(255,255,255,.15)'}}>
                     <option value="">전체 기간</option>
-                    {MONTHS.map(m=><option key={m} value={m}>{m}월</option>)}
+                    {monthOptions.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}
                   </select>
                 </div>
                 <button type="submit"

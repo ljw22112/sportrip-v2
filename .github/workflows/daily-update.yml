@@ -5,6 +5,13 @@ on:
     - cron: '0 8 * * *'  # 매일 17:00 KST (08:00 UTC)
   workflow_dispatch:      # 수동 실행 가능
 
+permissions:
+  contents: write         # data.ts 자동 커밋·푸시에 필요
+
+concurrency:
+  group: data-update      # 동시 실행으로 인한 푸시 충돌 방지
+  cancel-in-progress: false
+
 jobs:
   fetch-events:
     runs-on: ubuntu-latest
@@ -30,6 +37,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPO: ${{ github.repository }}
         run: node scripts/fetch-events.js
+
+      - name: 타입 검사 (깨진 데이터가 배포되지 않도록)
+        run: npx tsc --noEmit
 
       - name: 변경사항 확인 및 커밋
         run: |

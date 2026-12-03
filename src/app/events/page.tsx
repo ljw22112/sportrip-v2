@@ -6,6 +6,7 @@ import { KakaoMap as KoreaMap } from '@/components/events/KakaoMap';
 import { Header } from '@/components/layout/Header';
 import { EVENTS, REGIONS, getDynamicEvents } from '@/lib/data';
 import { SPORTS_15 } from '@/lib/sports';
+import { getMonthOptions } from '@/lib/utils';
 import { Search, X, SlidersHorizontal, Map } from 'lucide-react';
 
 type Tab = 'all'|'month'|'week';
@@ -38,6 +39,8 @@ function EventsContent() {
   useEffect(() => { setKeyword(paramKeyword); }, [paramKeyword]);
   useEffect(() => { setRegion(paramRegion); }, [paramRegion]);
   const [monthFilter, setMonthFilter] = useState(params.get('month')||'');
+  const [monthOptions, setMonthOptions] = useState<{value:string;label:string}[]>([]);
+  useEffect(() => { setMonthOptions(getMonthOptions(EVENTS.map(e=>e.start))); }, []);
   const [keyword, setKeyword] = useState(params.get('q')||'');
   const [region, setRegion] = useState(params.get('region')||'');
   const [status, setStatus] = useState('');
@@ -58,7 +61,7 @@ function EventsContent() {
   const base = useMemo(()=>{
     const de = getDynamicEvents();
     if(tab==='week'){const{start,end}=getWeekRange();return de.filter(e=>e.start>=start&&e.start<=end);}
-    if(monthFilter){const m=String(monthFilter).padStart(2,'0');return de.filter(e=>e.start.startsWith('2026-'+m));}
+    if(monthFilter){const mf=String(monthFilter);return de.filter(e=>mf.includes('-')?e.start.startsWith(mf):e.start.slice(5,7)===mf.padStart(2,'0'));}
     if(tab==='month'){const{start,end}=getMonthRange();return de.filter(e=>e.start>=start&&e.start<=end);}
     return de;
   },[tab, monthFilter]);
@@ -131,7 +134,7 @@ function EventsContent() {
                     <select value={monthFilter} onChange={e=>setMonthFilter(e.target.value)}
                       className="w-full border-2 border-[#E0E0E0] rounded-xl px-3 py-2.5 text-[14px] bg-white outline-none">
                       <option value="">전체 기간</option>
-                      {[8,9,10,11,12].map(m=><option key={m} value={m}>{m}월</option>)}
+                      {monthOptions.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}
                     </select>
                   </div>
                   <div>
