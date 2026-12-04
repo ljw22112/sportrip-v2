@@ -237,6 +237,49 @@ export const EVENTS:SportEvent[]=[
   {id:262,title:'제50회 전국테니스선수권',sport:'테니스',icon:'🏃',venue:'올림픽테니스장',address:'서울 송파구',start:'2026-11-10',end:'2026-11-15',status:'upcoming',region:'서울',desc:'제50회 전국테니스선수권. 서울 개최.',url:'https://www.kortennis.co.kr',participants:'미정',lat:37.5218,lng:127.1218,distances:'단식·복식'},
   {id:263,title:'2026 전국사이클선수권대회',sport:'사이클',icon:'🏃',venue:'영천시자전거도로',address:'경북 영천시',start:'2026-10-08',end:'2026-10-10',status:'upcoming',region:'경북',desc:'2026 전국사이클선수권대회. 경북 개최.',url:'https://www.koreacycling.or.kr',participants:'미정',lat:35.9733,lng:128.9381,distances:'도로·트랙'},
   {id:264,title:'제44회 전국태권도선수권',sport:'태권도',icon:'🏃',venue:'수원실내체육관',address:'경기 수원시',start:'2026-10-27',end:'2026-10-30',status:'upcoming',region:'경기',desc:'제44회 전국태권도선수권. 경기 개최.',url:'https://www.koreataekwondo.org',participants:'미정',lat:37.2898,lng:127.0138,distances:'품새·겨루기'},
+
+  // ── 2027 ──
+  // 마라톤
+  {id:300,title:'2027 서울마라톤 (제97회 동아마라톤)',sport:'마라톤',icon:'🏃',venue:'광화문광장 → 잠실올림픽주경기장',address:'서울 종로구 세종대로 172',start:'2027-03-21',end:'2027-03-21',status:'upcoming',region:'서울',desc:'국내 최대 공인 풀코스 마라톤. IAAF 골드 라벨.',url:'https://www.seoulmarathon.com',participants:'40,000명',lat:37.5716,lng:126.9768,distances:'풀코스·10K'},
+  {id:301,title:'2027 경주국제마라톤',sport:'마라톤',icon:'🏃',venue:'경주 보문단지',address:'경북 경주시 보문로 213-1',start:'2027-04-06',end:'2027-04-06',status:'upcoming',region:'경북',desc:'벚꽃 시즌 경주 유적지 코스. 풀·하프·10K.',url:'https://www.gyeongjumarathon.com',participants:'15,000명',lat:35.8528,lng:129.2692,distances:'풀코스·하프·10K'},
+  {id:302,title:'2027 대구마라톤',sport:'마라톤',icon:'🏃',venue:'대구 두류공원',address:'대구 달서구 두류공원로 200',start:'2027-04-13',end:'2027-04-13',status:'upcoming',region:'대구',desc:'대구 도심 코스. 풀·하프.',url:'https://www.daegumarathon.co.kr',participants:'10,000명',lat:35.858,lng:128.5651,distances:'풀코스·하프'},
+  {id:303,title:'2027 대전마라톤',sport:'마라톤',icon:'🏃',venue:'대전 월드컵경기장',address:'대전 유성구 월드컵대로 32',start:'2027-04-20',end:'2027-04-20',status:'upcoming',region:'대전',desc:'대전 도심·갑천 코스.',url:'https://www.kormarathon.com/ko/races/2026-daejeon-marathon',participants:'8,000명',lat:36.3833,lng:127.3356,distances:'풀코스·하프·10K'},
+  {id:304,title:'2027 가평 자라섬 마라톤',sport:'마라톤',icon:'🏃',venue:'자라섬 국제재즈페스티벌 광장',address:'경기 가평군 가평읍 달전리',start:'2027-05-11',end:'2027-05-11',status:'upcoming',region:'경기',desc:'자라섬 절경 속 봄 마라톤.',url:'https://www.kormarathon.com/ko/races/19th-gapyeong-jaraseom-national-marathon-2026',participants:'5,000명',lat:37.8318,lng:127.5103,distances:'하프·10K·5K'},
+  {id:305,title:'2027 JTBC 서울마라톤',sport:'마라톤',icon:'🏃',venue:'잠실올림픽주경기장',address:'서울 송파구 올림픽로 25',start:'2027-10-19',end:'2027-10-19',status:'upcoming',region:'서울',desc:'추첨제. 풀·하프·10km.',url:'https://marathon.jtbc.com',participants:'30,000명',lat:37.5149,lng:127.0738,distances:'풀코스·하프·10K'},
+  {id:306,title:'2027 춘천마라톤 (가을의 전설)',sport:'마라톤',icon:'🏃',venue:'의암호 순환 코스',address:'강원 춘천시 스포츠타운길 99',start:'2027-10-26',end:'2027-10-26',status:'upcoming',region:'강원',desc:'의암호 절경 코스. 선착순.',url:'https://www.chuncheonmarathon.com',participants:'15,000명',lat:37.8813,lng:127.7298,distances:'풀코스·하프'},
+  {id:307,title:'2027 부산바다마라톤',sport:'마라톤',icon:'🏃',venue:'해운대 벡스코 야외광장',address:'부산 해운대구 APEC로 55',start:'2027-10-26',end:'2027-10-26',status:'upcoming',region:'부산',desc:'광안대교 출발, 부산 해안 코스.',url:'https://www.busanilbo.com',participants:'12,000명',lat:35.1694,lng:129.1317,distances:'15km·10km·5km'},
+  {id:308,title:'2027 조선일보 춘천마라톤',sport:'마라톤',icon:'🏃',venue:'춘천시청',address:'강원 춘천시',start:'2027-11-14',end:'2027-11-14',status:'upcoming',region:'강원',desc:'봄의 도시 춘천 도심 코스.',url:'https://www.kormarathon.com/ko/races/chosun-chuncheon-marathon-2026',participants:'8,000명',lat:37.8813,lng:127.7299,distances:'10km·하프·풀코스'},
+  {id:309,title:'2027 동아국제마라톤 (12월)',sport:'마라톤',icon:'🏃',venue:'올림픽공원',address:'서울 송파구',start:'2027-12-05',end:'2027-12-05',status:'upcoming',region:'서울',desc:'연말 마라톤 시리즈.',url:'https://www.kormarathon.com/ko/races/2026-dong-a-international-marathon',participants:'10,000명',lat:37.5218,lng:127.1234,distances:'하프·풀코스'},
+  // 종합
+  {id:310,title:'2027 전국체전',sport:'종합',icon:'🏅',venue:'부산 아시아드주경기장',address:'부산 연제구 거제대로 월드컵대로',start:'2027-10-07',end:'2027-10-13',status:'upcoming',region:'부산',desc:'제108회 전국체전. 부산 개최.',url:'https://www.sports.or.kr',participants:'30,000명',lat:35.1796,lng:129.0756,distances:'종합'},
+  {id:311,title:'2027 전국장애인체전',sport:'종합',icon:'🏅',venue:'부산 사직실내체육관',address:'부산 동래구 사직로 51',start:'2027-10-22',end:'2027-10-27',status:'upcoming',region:'부산',desc:'전국 장애인 스포츠 축제.',url:'https://www.kosad.or.kr',participants:'5,000명',lat:35.1941,lng:129.062,distances:'종합'},
+  // 배드민턴
+  {id:312,title:'2027 전국배드민턴 선수권',sport:'배드민턴',icon:'🏸',venue:'인천 삼산월드체육관',address:'인천 부평구 삼산로 100',start:'2027-02-10',end:'2027-02-14',status:'upcoming',region:'인천',desc:'전국 배드민턴 최강자 선발.',url:'https://www.badmintonkorea.org',participants:'2,000명',lat:37.5101,lng:126.7219,distances:'단식·복식·혼합복식'},
+  {id:313,title:'2027 추계전국배드민턴 선수권',sport:'배드민턴',icon:'🏸',venue:'대전 충무체육관',address:'대전 중구 보문로 246',start:'2027-09-16',end:'2027-09-20',status:'upcoming',region:'대전',desc:'추계 전국 배드민턴 선수권.',url:'https://www.badmintonkorea.org',participants:'2,000명',lat:36.322,lng:127.4208,distances:'단식·복식·혼합복식'},
+  // 수영
+  {id:314,title:'2027 전국수영선수권대회',sport:'수영',icon:'🏊',venue:'광주 남부대시립수영장',address:'광주 광산구 첨단과기로 208-1',start:'2027-07-15',end:'2027-07-19',status:'upcoming',region:'광주',desc:'전국 수영 최강자 선수권.',url:'https://www.swimming.or.kr',participants:'2,000명',lat:35.2196,lng:126.8472,distances:'자유형·배영·평영·접영'},
+  {id:315,title:'2027 전국마스터즈수영대회',sport:'수영',icon:'🏊',venue:'수원 실내수영장',address:'경기 수원시 영통구 대학4로 45',start:'2027-10-14',end:'2027-10-17',status:'upcoming',region:'경기',desc:'만 25세 이상 동호인 수영 오픈.',url:'https://www.swimming.or.kr',participants:'3,000명',lat:37.2804,lng:127.0444,distances:'자유형·배영·평영'},
+  // 사이클
+  {id:316,title:'2027 투르드코리아 사이클',sport:'사이클',icon:'🚴',venue:'서울 광화문 출발',address:'서울 종로구 세종대로 172',start:'2027-10-17',end:'2027-10-23',status:'upcoming',region:'서울',desc:'UCI 2.1 등급 국제 사이클 대회.',url:'https://www.koreacycling.or.kr',participants:'200명',lat:37.5716,lng:126.9768,distances:'UCI 2.1'},
+  {id:317,title:'2027 전국사이클선수권대회',sport:'사이클',icon:'🚴',venue:'영천시자전거도로',address:'경북 영천시',start:'2027-10-07',end:'2027-10-09',status:'upcoming',region:'경북',desc:'전국 사이클 도로·트랙 선수권.',url:'https://www.koreacycling.or.kr',participants:'800명',lat:35.9733,lng:128.9381,distances:'도로·트랙'},
+  // 태권도
+  {id:318,title:'2027 전국태권도선수권',sport:'태권도',icon:'🥋',venue:'무주 태권도원',address:'전북 무주군 설천면 무설로 1482',start:'2027-10-14',end:'2027-10-18',status:'upcoming',region:'전북',desc:'전국 태권도 최강자 선수권.',url:'https://www.koreataekwondo.org',participants:'3,000명',lat:35.9024,lng:127.7179,distances:'남녀품새·겨루기'},
+  // 유도
+  {id:319,title:'2027 전국유도선수권',sport:'유도',icon:'🥋',venue:'충주 세계무술공원',address:'충북 충주시 대소원면',start:'2027-10-22',end:'2027-10-25',status:'upcoming',region:'충북',desc:'전국 유도 선수권대회.',url:'https://www.judo.or.kr',participants:'1,200명',lat:36.9567,lng:127.8941,distances:'남녀급별'},
+  // 테니스
+  {id:320,title:'2027 전국테니스선수권',sport:'테니스',icon:'🎾',venue:'서울 올림픽테니스장',address:'서울 송파구 올림픽로 424',start:'2027-11-10',end:'2027-11-14',status:'upcoming',region:'서울',desc:'전국 테니스 선수권대회.',url:'https://www.kortennis.co.kr',participants:'1,200명',lat:35.8528,lng:127.1289,distances:'남녀단복식'},
+  // 농구
+  {id:321,title:'2027 전국추계농구대회',sport:'농구',icon:'🏀',venue:'잠실학생체육관',address:'서울 송파구 올림픽로 424',start:'2027-10-07',end:'2027-10-12',status:'upcoming',region:'서울',desc:'전국 남녀 추계 농구 선수권.',url:'https://www.kbl.or.kr',participants:'2,000명',lat:37.518,lng:127.1236,distances:'남녀일반부'},
+  // 배구
+  {id:322,title:'2027 추계전국배구대회',sport:'배구',icon:'🏐',venue:'천안 유관순체육관',address:'충남 천안시 서북구 쌍용동 1042',start:'2027-10-19',end:'2027-10-24',status:'upcoming',region:'충남',desc:'전국 남녀 추계 배구 선수권.',url:'https://kovo.co.kr',participants:'1,500명',lat:36.8151,lng:127.1139,distances:'남녀일반부'},
+  // 기타
+  {id:323,title:'2027 전국역도선수권',sport:'기타',icon:'🏋️',venue:'고양 어울림누리',address:'경기 고양시 덕양구 화중로 26',start:'2027-10-19',end:'2027-10-22',status:'upcoming',region:'경기',desc:'전국 역도 최강자 가리기.',url:'http://www.weightlifting.or.kr',participants:'600명',lat:37.652,lng:126.8319,distances:'남녀급별'},
+  {id:324,title:'2027 전국스포츠클라이밍선수권',sport:'기타',icon:'🧗',venue:'서울 노원구 실내암벽장',address:'서울 노원구 중계동 2-1',start:'2027-10-07',end:'2027-10-10',status:'upcoming',region:'서울',desc:'전국 스포츠클라이밍 최강자.',url:'http://climbing.or.kr',participants:'600명',lat:37.6543,lng:127.0645,distances:'리드·볼더링·속도'},
+  {id:325,title:'2027 전국조정선수권',sport:'기타',icon:'🚣',venue:'충주 탄금호 조정경기장',address:'충북 충주시 번영대로 24',start:'2027-10-07',end:'2027-10-11',status:'upcoming',region:'충북',desc:'전국 조정 남녀 선수권.',url:'https://www.rowing.or.kr',participants:'800명',lat:36.9701,lng:127.9255,distances:'싱글·더블·팀'},
+  {id:326,title:'2027 전국 씨름왕선발대회',sport:'기타',icon:'🤼',venue:'영암 씨름경기장',address:'전남 영암군 삼호읍 나불리',start:'2027-10-16',end:'2027-10-19',status:'upcoming',region:'전남',desc:'전통 씨름 최강자 선발.',url:'http://ssireum.sports.or.kr/',participants:'1,000명',lat:34.7789,lng:126.4581,distances:'체급별·통합'},
+  {id:327,title:'2027 전국사격선수권',sport:'기타',icon:'🎯',venue:'태릉 국제사격장',address:'서울 노원구 화랑로 261',start:'2027-10-05',end:'2027-10-09',status:'upcoming',region:'서울',desc:'전국 사격 선수권대회.',url:'https://www.shooting.or.kr',participants:'500명',lat:37.6401,lng:127.0836,distances:'공기소총·권총'},
+  {id:328,title:'2027 전국탁구선수권',sport:'기타',icon:'🏓',venue:'대전 충무체육관',address:'대전 중구 보문로 246',start:'2027-10-13',end:'2027-10-17',status:'upcoming',region:'대전',desc:'전국 탁구 최강자 선발전.',url:'https://www.ta.or.kr',participants:'1,500명',lat:36.322,lng:127.4208,distances:'남녀단복식'},
+  {id:329,title:'2027 전국볼링대회',sport:'기타',icon:'🎳',venue:'성남 볼링장',address:'경기 성남시 분당구 서현동 255',start:'2027-10-21',end:'2027-10-24',status:'upcoming',region:'경기',desc:'전국 볼링 남녀 선수권.',url:'https://www.bowling.or.kr',participants:'1,000명',lat:37.384,lng:127.1216,distances:'남녀일반부'},
 ];
 
 // ── 런타임 날짜 기준 동적 status 갱신 ──
