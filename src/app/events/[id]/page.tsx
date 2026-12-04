@@ -5,6 +5,8 @@ import { Header, MobileTabBar } from '@/components/layout/Header';
 import { getTourData } from '@/lib/courses';
 import { TourSection } from '@/components/events/TourSection';
 import { AICourseSection } from '@/components/events/AICourseSection';
+import { MatchDayTimeline } from '@/components/events/MatchDayTimeline';
+import { PackingChecklist } from '@/components/events/PackingChecklist';
 import { getSportInfo } from '@/lib/sports';
 import { ShareButton } from '@/components/events/ShareButton';
 import { BackButton } from '@/components/events/BackButton';
@@ -172,6 +174,24 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
                 venue={ev.venue}
                 date={ev.start}
                 sport={ev.sport}
+                lat={ev.lat}
+                lng={ev.lng}
+              />
+              <div className="border-t border-border my-6"/>
+              <MatchDayTimeline
+                eventTitle={ev.title}
+                region={ev.region}
+                venue={ev.venue}
+                date={ev.start}
+                sport={ev.sport}
+                lat={ev.lat}
+                lng={ev.lng}
+              />
+              <div className="border-t border-border my-6"/>
+              <PackingChecklist
+                sport={ev.sport}
+                region={ev.region}
+                date={ev.start}
                 lat={ev.lat}
                 lng={ev.lng}
               />

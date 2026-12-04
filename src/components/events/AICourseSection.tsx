@@ -1,7 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Sparkles, Clock, Lightbulb, ChevronDown, ChevronUp, RefreshCw,
-         Wallet, Users, Trophy, UtensilsCrossed, CalendarClock, ExternalLink } from 'lucide-react';
+         Wallet, Users, Trophy, UtensilsCrossed, CalendarClock, ExternalLink,
+         MessageCircle, Send, CheckCircle } from 'lucide-react';
 import { RouteMap, RouteDay } from '@/components/events/RouteMap';
 
 // ───────── 타입 ─────────
@@ -89,6 +90,12 @@ export function AICourseSection({ eventTitle, region, venue, date, sport, lat, l
   const [headcount, setHeadcount] = useState(2);
   const [budget,    setBudget]    = useState<BudgetType>('mid');
 
+  // 채팅 수정
+  const [chatMsg,    setChatMsg]    = useState('');
+  const [chatLoading,setChatLoading]= useState(false);
+  const [changeSummary,setChangeSummary] = useState('');
+  const chatRef = useRef<HTMLTextAreaElement>(null);
+
   const generate = async () => {
     setLoading(true); setError('');
     try {
@@ -145,7 +152,25 @@ export function AICourseSection({ eventTitle, region, venue, date, sport, lat, l
     finally { setLoading(false); }
   };
 
-  const reset = () => { setCourse(null); setGenerated(false); setError(''); setForecasts([]); };
+  const refine = async () => {
+    if (!course || !chatMsg.trim() || chatLoading) return;
+    setChatLoading(true); setChangeSummary('');
+    try {
+      const res = await fetch('/api/ai-course-refine', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ course, userMessage: chatMsg.trim(),
+          eventTitle, region, venue, date, sport, role, companion, budget }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      setCourse(data.course);
+      setChangeSummary(data.course.change_summary || '코스가 수정되었습니다.');
+      setChatMsg('');
+    } catch { setChangeSummary('수정 중 오류가 발생했어요. 다시 시도해주세요.'); }
+    finally { setChatLoading(false); }
+  };
+
+  const reset = () => { setCourse(null); setGenerated(false); setError(''); setForecasts([]); setChangeSummary(''); };
   const selectedRole = ROLE_OPTIONS.find(r=>r.key===role)!;
 
   // RouteMap용 days 변환
@@ -516,6 +541,43 @@ export function AICourseSection({ eventTitle, region, venue, date, sport, lat, l
               <Lightbulb className="w-4 h-4 text-[#E67E22] flex-shrink-0 mt-0.5"/>
               <p className="text-[13px] text-[#7D5A00] font-medium">{course.tip}</p>
             </div>
+          </div>
+
+          {/* 💬 코스 채팅 수정 */}
+          <div className="bg-[#F7F7F6] border border-border rounded-2xl p-4 mt-3">
+            <div className="flex items-center gap-2 mb-2">
+              <MessageCircle className="w-4 h-4 text-[bg-primary]"/>
+              <span className="text-[13px] font-bold text-ink">코스 수정 요청</span>
+              <span className="text-[11px] text-muted">원하는 변경사항을 말해보세요</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5 mb-2">
+              {['숙박 더 저렴하게','채식 식당으로 바꿔줘','2일차 일정 줄여줘','카페 더 추가해줘','관광지 위주로'].map(s => (
+                <button key={s} onClick={()=>setChatMsg(s)}
+                  className="text-[11px] px-2.5 py-1 bg-white border border-border rounded-full text-muted hover:border-[bg-primary] hover:text-[bg-primary] transition-all">
+                  {s}
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <textarea ref={chatRef} value={chatMsg} onChange={e=>setChatMsg(e.target.value)}
+                onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();refine();}}}
+                placeholder="예) 첫째날 저녁 식당을 현지 해산물 맛집으로 바꿔줘"
+                rows={2}
+                className="flex-1 text-[13px] px-3 py-2 border border-border rounded-xl resize-none focus:outline-none focus:border-[bg-primary]"/>
+              <button onClick={refine} disabled={chatLoading || !chatMsg.trim()}
+                className={`flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center transition-all self-end
+                  ${chatLoading||!chatMsg.trim() ? 'bg-[#eee] text-muted' : 'bg-[bg-primary] text-white hover:opacity-90'}`}>
+                {chatLoading
+                  ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"/>
+                  : <Send className="w-4 h-4"/>}
+              </button>
+            </div>
+            {changeSummary && (
+              <div className="mt-2 flex items-center gap-1.5 text-[12px] text-[bg-primary] font-semibold">
+                <CheckCircle className="w-3.5 h-3.5 flex-shrink-0"/>
+                {changeSummary}
+              </div>
+            )}
           </div>
 
           {/* 모델 + 다시 생성 */}
