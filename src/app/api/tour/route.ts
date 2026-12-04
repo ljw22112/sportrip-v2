@@ -10,7 +10,16 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const SERVICE_KEY = process.env.TOUR_API_KEY || '';
 const BASE_URL    = 'https://apis.data.go.kr/B551011/KorService1/locationBasedList1';
-const RADIUS      = 10000; // 반경 10km
+
+// 콘텐츠 타입별 최적 반경 (레포츠·숙박은 넓게, 음식점은 좁게)
+const TYPE_RADIUS: Record<string, number> = {
+  '12': 15000, // 관광지 15km
+  '14': 12000, // 문화시설 12km
+  '15': 20000, // 행사/축제 20km
+  '28': 20000, // 레포츠 20km
+  '32': 10000, // 숙박 10km
+  '39':  5000, // 음식점 5km (가까운 곳 우선)
+};
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -18,7 +27,9 @@ export async function GET(req: NextRequest) {
   const lng         = searchParams.get('lng');
   const type        = searchParams.get('type') || '12';
   const barrierFree = searchParams.get('barrierFree') === '1';
-  const contentType = barrierFree ? '12' : type; // 무장애는 관광지(12)로 조회
+  const rows        = parseInt(searchParams.get('rows') || '10', 10);
+  const contentType = barrierFree ? '12' : type;
+  const radius      = TYPE_RADIUS[contentType] ?? 12000;
 
   if (!lat || !lng) {
     return NextResponse.json({ error: '위도·경도 필요' }, { status: 400 });
@@ -31,7 +42,7 @@ export async function GET(req: NextRequest) {
   try {
     const params = new URLSearchParams({
       serviceKey:    SERVICE_KEY,
-      numOfRows:     '6',
+      numOfRows:     String(Math.min(rows, 20)),
       pageNo:        '1',
       MobileOS:      'ETC',
       MobileApp:     'SpoTrip',
@@ -39,7 +50,7 @@ export async function GET(req: NextRequest) {
       contentTypeId: contentType,
       mapX:          lng,
       mapY:          lat,
-      radius:        String(RADIUS),
+      radius:        String(radius),
       arrange:       'E', // 거리순
     });
 

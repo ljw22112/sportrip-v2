@@ -177,11 +177,11 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
               />
               <div className="border-t border-border my-6"/>
               <h2 className="text-[22px] font-extrabold tracking-tight mb-5">주변 관광 정보</h2>
-              <TourSection title="행사·축제" icon="🎊" sampleItems={tour.festival} lat={ev.lat} lng={ev.lng} contentTypeId="15"/>
-              <TourSection title="역사 관광지" icon="🏛️" sampleItems={tour.attraction} lat={ev.lat} lng={ev.lng} contentTypeId="12"/>
-              <TourSection title="문화·레포츠" icon="🎭" sampleItems={tour.culture} lat={ev.lat} lng={ev.lng} contentTypeId="14"/>
-              <TourSection title="음식점" icon="🍽️" sampleItems={tour.food} lat={ev.lat} lng={ev.lng} contentTypeId="39"/>
-              <TourSection title="숙박" icon="🏨" sampleItems={tour.hotel} lat={ev.lat} lng={ev.lng} contentTypeId="32"/>
+              <TourSection title="행사·축제" icon="🎊" sampleItems={tour.festival} lat={ev.lat} lng={ev.lng} contentTypeId="15" sport={ev.sport}/>
+              <TourSection title="역사 관광지" icon="🏛️" sampleItems={tour.attraction} lat={ev.lat} lng={ev.lng} contentTypeId="12" sport={ev.sport}/>
+              <TourSection title="문화·레포츠" icon="🎭" sampleItems={tour.culture} lat={ev.lat} lng={ev.lng} contentTypeId="14" sport={ev.sport}/>
+              <TourSection title="음식점" icon="🍽️" sampleItems={tour.food} lat={ev.lat} lng={ev.lng} contentTypeId="39" sport={ev.sport}/>
+              <TourSection title="숙박" icon="🏨" sampleItems={tour.hotel} lat={ev.lat} lng={ev.lng} contentTypeId="32" sport={ev.sport}/>
               <TourSection title="무장애 여행 (장애인·고령자·영유아)" icon="♿" sampleItems={tour.attraction} lat={ev.lat} lng={ev.lng} contentTypeId="15" barrierFree={true}/>
 
             {/* 면책 문구 */}

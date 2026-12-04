@@ -49,21 +49,26 @@ export function AICourseSection({ eventTitle, region, venue, date, sport, lat, l
     setLoading(true);
     setError('');
     try {
-      // 1. TourAPI에서 주변 관광지 먼저 가져오기
+      // 1. TourAPI에서 주변 관광지 병렬로 가져오기 (종목별 카테고리 우선)
       let nearbySpots: {name:string;addr:string;type:string}[] = [];
       try {
         const types = [
           {id:'12', label:'관광지'},
           {id:'39', label:'음식점'},
           {id:'32', label:'숙박'},
+          {id:'28', label:'레포츠'},
         ];
-        for (const t of types) {
-          const r = await fetch(`/api/tour?lat=${lat}&lng=${lng}&type=${t.id}`);
-          const d = await r.json();
-          (d.items || []).slice(0, 3).forEach((it: {name:string;addr:string}) => {
-            nearbySpots.push({ name: it.name, addr: it.addr, type: t.label });
-          });
-        }
+        const results = await Promise.allSettled(
+          types.map(t => fetch(`/api/tour?lat=${lat}&lng=${lng}&type=${t.id}&rows=4`)
+            .then(r => r.json()).then(d => ({ label: t.label, items: d.items || [] })))
+        );
+        results.forEach(r => {
+          if (r.status === 'fulfilled') {
+            r.value.items.slice(0, 3).forEach((it: {name:string;addr:string}) => {
+              nearbySpots.push({ name: it.name, addr: it.addr, type: r.value.label });
+            });
+          }
+        });
       } catch {}
 
       // 2. AI 코스 생성

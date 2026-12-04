@@ -11,6 +11,7 @@ interface Props {
   region: string;
   lat: number;
   lng: number;
+  sport?: string;
 }
 
 // 지역별 샘플 여행지 (TourAPI 실패 시 fallback)
@@ -42,23 +43,96 @@ function makeSampleSpot(name: string, region: string, type: string): Spot {
   return { name, addr: `${region} 지역`, img: '', url: '', dist: 0 };
 }
 
-const DAY_TEMPLATES = [
-  { label: '오전', time: '09:00~12:00', typeId: '12', sampleKey: '관광' as const },
-  { label: '점심', time: '12:00~14:00', typeId: '39', sampleKey: '음식' as const },
-  { label: '오후', time: '14:00~17:00', typeId: '14', sampleKey: '문화' as const },
-  { label: '저녁', time: '17:00~19:00', typeId: '39', sampleKey: '음식' as const },
+type SampleKey = '관광' | '음식' | '문화' | '숙박';
+
+interface Template {
+  label: string; time: string; typeId: string; sampleKey: SampleKey;
+}
+
+// 기본 당일/1박 템플릿
+const BASE_DAY: Template[] = [
+  { label: '오전', time: '09:00~12:00', typeId: '12', sampleKey: '관광' },
+  { label: '점심', time: '12:00~14:00', typeId: '39', sampleKey: '음식' },
+  { label: '오후', time: '14:00~17:00', typeId: '14', sampleKey: '문화' },
+  { label: '저녁', time: '17:00~19:00', typeId: '39', sampleKey: '음식' },
+];
+const BASE_NIGHT: Template[] = [
+  { label: '오전 (1일차)', time: '09:00~12:00', typeId: '12', sampleKey: '관광' },
+  { label: '점심 (1일차)', time: '12:00~14:00', typeId: '39', sampleKey: '음식' },
+  { label: '오후 (1일차)', time: '14:00~17:00', typeId: '15', sampleKey: '문화' },
+  { label: '숙박',         time: '저녁 이후',   typeId: '32', sampleKey: '숙박' },
+  { label: '오전 (2일차)', time: '09:00~12:00', typeId: '14', sampleKey: '관광' },
+  { label: '점심 (2일차)', time: '12:00~14:00', typeId: '39', sampleKey: '음식' },
 ];
 
-const NIGHT_TEMPLATES = [
-  { label: '오전 (1일차)', time: '09:00~12:00', typeId: '12', sampleKey: '관광' as const },
-  { label: '점심 (1일차)', time: '12:00~14:00', typeId: '39', sampleKey: '음식' as const },
-  { label: '오후 (1일차)', time: '14:00~17:00', typeId: '15', sampleKey: '문화' as const },
-  { label: '숙박',         time: '저녁 이후',   typeId: '32', sampleKey: '숙박' as const },
-  { label: '오전 (2일차)', time: '09:00~12:00', typeId: '14', sampleKey: '관광' as const },
-  { label: '점심 (2일차)', time: '12:00~14:00', typeId: '39', sampleKey: '음식' as const },
-];
+// 종목별 맞춤 당일 템플릿 오버라이드
+const SPORT_DAY_TEMPLATES: Record<string, Template[]> = {
+  마라톤: [
+    { label: '경기 준비', time: '06:00~09:00', typeId: '28', sampleKey: '문화' },
+    { label: '완주 후 식사', time: '12:00~14:00', typeId: '39', sampleKey: '음식' },
+    { label: '오후 관광', time: '14:00~17:00', typeId: '12', sampleKey: '관광' },
+    { label: '저녁 (회복식)', time: '17:00~19:00', typeId: '39', sampleKey: '음식' },
+  ],
+  러닝: [
+    { label: '경기 준비', time: '06:00~09:00', typeId: '28', sampleKey: '문화' },
+    { label: '완주 후 식사', time: '11:00~13:00', typeId: '39', sampleKey: '음식' },
+    { label: '오후 관광', time: '13:00~17:00', typeId: '12', sampleKey: '관광' },
+    { label: '저녁', time: '17:00~19:00', typeId: '39', sampleKey: '음식' },
+  ],
+  사이클: [
+    { label: '오전 출발지', time: '08:00~10:00', typeId: '28', sampleKey: '문화' },
+    { label: '경로 중 점심', time: '12:00~14:00', typeId: '39', sampleKey: '음식' },
+    { label: '도착 후 관광', time: '15:00~18:00', typeId: '12', sampleKey: '관광' },
+    { label: '저녁 식사', time: '18:00~20:00', typeId: '39', sampleKey: '음식' },
+  ],
+  골프: [
+    { label: '오전 라운딩', time: '07:00~12:00', typeId: '12', sampleKey: '관광' },
+    { label: '클럽하우스 식사', time: '12:00~14:00', typeId: '39', sampleKey: '음식' },
+    { label: '오후 관광', time: '14:00~17:00', typeId: '14', sampleKey: '문화' },
+    { label: '저녁', time: '18:00~20:00', typeId: '39', sampleKey: '음식' },
+  ],
+  태권도: [
+    { label: '오전 경기장 주변', time: '09:00~11:00', typeId: '14', sampleKey: '문화' },
+    { label: '점심', time: '11:30~13:00', typeId: '39', sampleKey: '음식' },
+    { label: '경기 관람', time: '13:00~17:00', typeId: '15', sampleKey: '문화' },
+    { label: '저녁 (팀 회식)', time: '18:00~20:00', typeId: '39', sampleKey: '음식' },
+  ],
+  수영: [
+    { label: '경기 준비', time: '08:00~10:00', typeId: '28', sampleKey: '문화' },
+    { label: '점심 (탄수화물)', time: '12:00~14:00', typeId: '39', sampleKey: '음식' },
+    { label: '오후 관광', time: '14:00~17:00', typeId: '12', sampleKey: '관광' },
+    { label: '저녁', time: '17:00~19:00', typeId: '39', sampleKey: '음식' },
+  ],
+};
 
-export function CourseSection({ eventTitle, region, lat, lng }: Props) {
+// 종목별 맞춤 1박2일 템플릿 오버라이드
+const SPORT_NIGHT_TEMPLATES: Record<string, Template[]> = {
+  마라톤: [
+    { label: '도착 (전날)', time: '14:00~17:00', typeId: '12', sampleKey: '관광' },
+    { label: '전날 저녁 (탄수화물)', time: '18:00~20:00', typeId: '39', sampleKey: '음식' },
+    { label: '숙박',         time: '저녁 이후',   typeId: '32', sampleKey: '숙박' },
+    { label: '경기 당일', time: '06:00~12:00', typeId: '28', sampleKey: '문화' },
+    { label: '완주 후 식사', time: '12:00~14:00', typeId: '39', sampleKey: '음식' },
+    { label: '오후 관광', time: '14:00~17:00', typeId: '12', sampleKey: '관광' },
+  ],
+  골프: [
+    { label: '도착·체크인', time: '14:00~16:00', typeId: '32', sampleKey: '숙박' },
+    { label: '저녁 (1일차)', time: '18:00~20:00', typeId: '39', sampleKey: '음식' },
+    { label: '숙박',         time: '저녁 이후',   typeId: '32', sampleKey: '숙박' },
+    { label: '오전 라운딩', time: '07:00~12:00', typeId: '12', sampleKey: '관광' },
+    { label: '점심 (2일차)', time: '12:00~14:00', typeId: '39', sampleKey: '음식' },
+    { label: '오후 주변 관광', time: '14:00~17:00', typeId: '14', sampleKey: '문화' },
+  ],
+};
+
+// 종목에 맞는 템플릿 선택
+function getTemplates(sport?: string): { day: Template[]; night: Template[] } {
+  const day   = (sport && SPORT_DAY_TEMPLATES[sport])   ?? BASE_DAY;
+  const night = (sport && SPORT_NIGHT_TEMPLATES[sport]) ?? BASE_NIGHT;
+  return { day, night };
+}
+
+export function CourseSection({ eventTitle, region, lat, lng, sport }: Props) {
   const [spots, setSpots]     = useState<Record<string, Record<string, Spot>>>({ day: {}, overnight: {} });
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'day'|'overnight'>('day');
@@ -70,63 +144,67 @@ export function CourseSection({ eventTitle, region, lat, lng }: Props) {
     const controller = new AbortController();
     (async () => {
       try {
-        const daySpots:   Record<string, Spot> = {};
-        const nightSpots: Record<string, Spot> = {};
-        const seen = new Set<string>();
+        const { day: DAY_TEMPLATES, night: NIGHT_TEMPLATES } = getTemplates(sport);
+
+        // ── 병렬 API 호출로 성능 개선 ──
+        const allTypeIds = [...new Set([
+          ...DAY_TEMPLATES.map(t => t.typeId),
+          ...NIGHT_TEMPLATES.map(t => t.typeId),
+        ])];
+        const apiCache: Record<string, Spot[]> = {};
+        const results = await Promise.allSettled(
+          allTypeIds.map(typeId =>
+            fetch(`/api/tour?lat=${lat}&lng=${lng}&type=${typeId}&rows=12`, { signal: controller.signal })
+              .then(r => r.json())
+              .then(d => ({ typeId, items: (d.items || []) as Spot[] }))
+          )
+        );
         let gotApi = false;
-
-        for (const t of DAY_TEMPLATES) {
-          const res = await fetch(`/api/tour?lat=${lat}&lng=${lng}&type=${t.typeId}`, { signal: controller.signal });
-          const data = await res.json();
-          const items: Spot[] = data.items || [];
-          const fresh = items.find(it => !seen.has(it.name) && it.name);
-          if (fresh) { daySpots[t.label] = fresh; seen.add(fresh.name); gotApi = true; }
-          else {
-            // 샘플 fallback
-            const sArr = sample[t.sampleKey] || [];
-            const sIdx = Object.keys(daySpots).filter(k => DAY_TEMPLATES.find(x=>x.label===k)?.sampleKey===t.sampleKey).length;
-            const sName = sArr[sIdx % sArr.length] || '지역 관광지';
-            daySpots[t.label] = makeSampleSpot(sName, region, t.typeId);
+        results.forEach(r => {
+          if (r.status === 'fulfilled') {
+            apiCache[r.value.typeId] = r.value.items;
+            if (r.value.items.length > 0) gotApi = true;
           }
-        }
+        });
 
-        const seen2 = new Set<string>();
-        for (const t of NIGHT_TEMPLATES) {
-          const res = await fetch(`/api/tour?lat=${lat}&lng=${lng}&type=${t.typeId}`, { signal: controller.signal });
-          const data = await res.json();
-          const items: Spot[] = data.items || [];
-          const fresh = items.find(it => !seen2.has(it.name) && it.name);
-          if (fresh) { nightSpots[t.label] = fresh; seen2.add(fresh.name); }
-          else {
-            const sArr = sample[t.sampleKey] || [];
-            const sIdx = Object.keys(nightSpots).filter(k => NIGHT_TEMPLATES.find(x=>x.label===k)?.sampleKey===t.sampleKey).length;
-            const sName = sArr[sIdx % sArr.length] || '지역 관광지';
-            nightSpots[t.label] = makeSampleSpot(sName, region, t.typeId);
-          }
-        }
+        // 슬롯 배분 (중복 제거)
+        const assignSpots = (templates: Template[]): Record<string, Spot> => {
+          const assigned: Record<string, Spot> = {};
+          const seen = new Set<string>();
+          templates.forEach((t, i) => {
+            const items = apiCache[t.typeId] || [];
+            const fresh = items.find(it => !seen.has(it.name) && it.name);
+            if (fresh) { assigned[t.label] = fresh; seen.add(fresh.name); }
+            else {
+              const sArr = sample[t.sampleKey] || ['지역 관광지'];
+              const sIdx = templates.slice(0, i).filter(x => x.sampleKey === t.sampleKey).length;
+              assigned[t.label] = makeSampleSpot(sArr[sIdx % sArr.length], region, t.typeId);
+            }
+          });
+          return assigned;
+        };
 
-        setSpots({ day: daySpots, overnight: nightSpots });
+        setSpots({ day: assignSpots(DAY_TEMPLATES), overnight: assignSpots(NIGHT_TEMPLATES) });
         setIsApi(gotApi);
       } catch {
-        // 전체 fallback
-        const daySpots:   Record<string, Spot> = {};
-        const nightSpots: Record<string, Spot> = {};
-        DAY_TEMPLATES.forEach((t, i) => {
-          const arr = sample[t.sampleKey] || ['지역 관광지'];
-          daySpots[t.label] = makeSampleSpot(arr[i % arr.length], region, t.typeId);
-        });
-        NIGHT_TEMPLATES.forEach((t, i) => {
-          const arr = sample[t.sampleKey] || ['지역 관광지'];
-          nightSpots[t.label] = makeSampleSpot(arr[i % arr.length], region, t.typeId);
-        });
-        setSpots({ day: daySpots, overnight: nightSpots });
+        const { day: DAY_TEMPLATES, night: NIGHT_TEMPLATES } = getTemplates(sport);
+        const fallback = (templates: Template[]): Record<string, Spot> => {
+          const r: Record<string, Spot> = {};
+          templates.forEach((t, i) => {
+            const arr = sample[t.sampleKey] || ['지역 관광지'];
+            r[t.label] = makeSampleSpot(arr[i % arr.length], region, t.typeId);
+          });
+          return r;
+        };
+        setSpots({ day: fallback(DAY_TEMPLATES), overnight: fallback(NIGHT_TEMPLATES) });
       } finally {
         setLoading(false);
       }
     })();
     return () => controller.abort();
-  }, [lat, lng, region]);
+  }, [lat, lng, region, sport]);
 
+  const { day: DAY_TEMPLATES, night: NIGHT_TEMPLATES } = getTemplates(sport);
   const templates = activeTab === 'day' ? DAY_TEMPLATES : NIGHT_TEMPLATES;
   const curSpots  = spots[activeTab];
 

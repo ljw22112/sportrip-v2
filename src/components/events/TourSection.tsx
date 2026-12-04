@@ -1,12 +1,19 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { TourSpot } from '@/lib/courses';
+import { loadQState, rankSpots, SpotType } from '@/lib/qlearning';
 import { MapPin, Phone, ExternalLink, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface ApiSpot {
   name: string; addr: string; tel: string;
   dist: number; img: string; url: string; desc: string;
 }
+
+// contentTypeId → SpotType 매핑
+const TYPE_TO_SPOT: Record<string, SpotType> = {
+  '12': 'attraction', '14': 'activity', '15': 'festival',
+  '28': 'activity',   '32': 'attraction', '39': 'food',
+};
 
 interface Props {
   title: string;
@@ -15,10 +22,11 @@ interface Props {
   lat: number;
   lng: number;
   contentTypeId: string;
+  sport?: string;
   barrierFree?: boolean;
 }
 
-export function TourSection({ title, icon, sampleItems, lat, lng, contentTypeId, barrierFree }: Props) {
+export function TourSection({ title, icon, sampleItems, lat, lng, contentTypeId, sport, barrierFree }: Props) {
   const [apiItems, setApiItems] = useState<ApiSpot[]>([]);
   const [loading, setLoading] = useState(true);
   const [source, setSource] = useState<'sample'|'api'|'error'>('sample');
@@ -29,15 +37,23 @@ export function TourSection({ title, icon, sampleItems, lat, lng, contentTypeId,
     (async () => {
       try {
         const bfParam = barrierFree ? '&barrierFree=1' : '';
-        const res = await fetch(`/api/tour?lat=${lat}&lng=${lng}&type=${contentTypeId}${bfParam}`, { signal: controller.signal });
+        // rows=10으로 더 많이 가져온 뒤 Q-learning으로 정렬
+        const res = await fetch(`/api/tour?lat=${lat}&lng=${lng}&type=${contentTypeId}&rows=10${bfParam}`, { signal: controller.signal });
         const data = await res.json();
-        if (data.items?.length > 0) { setApiItems(data.items); setSource('api'); }
-        else setSource('sample');
+        if (data.items?.length > 0) {
+          // Q-learning + 종목 가중치로 재정렬
+          const qState = loadQState();
+          const spotType = TYPE_TO_SPOT[contentTypeId] ?? 'attraction';
+          const withType = data.items.map((it: ApiSpot) => ({ ...it, type: spotType }));
+          const ranked = rankSpots(withType, qState, sport);
+          setApiItems(ranked);
+          setSource('api');
+        } else setSource('sample');
       } catch { setSource('error'); }
       finally { setLoading(false); }
     })();
     return () => controller.abort();
-  }, [lat, lng, contentTypeId]);
+  }, [lat, lng, contentTypeId, sport]);
 
   const showApi = source === 'api' && apiItems.length > 0;
   const items = showApi ? apiItems : sampleItems;
