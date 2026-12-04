@@ -71,13 +71,17 @@ export async function GET(req: NextRequest) {
     const items = Array.isArray(raw) ? raw : (raw ? [raw] : []);
 
     const result = items.map((item: any) => ({
-      name: item.title      || '',
-      addr: item.addr1      || '',
-      tel:  item.tel        || '',
-      dist: item.dist       || 0,
-      img:  item.firstimage || item.firstimage2 || '',
-      url:  item.homepage   || '',
-      desc: item.overview   || '',
+      name:       item.title      || '',
+      addr:       item.addr1      || '',
+      tel:        item.tel        || '',
+      dist:       item.dist       || 0,
+      img:        item.firstimage || item.firstimage2 || '',
+      url:        item.homepage   || '',
+      desc:       item.overview   || '',
+      lat:        parseFloat(item.mapy)  || 0,  // 동선 최적화용 좌표
+      lng:        parseFloat(item.mapx)  || 0,
+      contentId:  item.contentid  || '',
+      typeId:     item.contenttypeid || contentType,
     }));
 
     return NextResponse.json({ items: result, source: 'tourapi' }, {
