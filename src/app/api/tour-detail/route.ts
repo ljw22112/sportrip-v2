@@ -44,22 +44,26 @@ export async function GET(req: NextRequest) {
     const raw  = json?.response?.body?.items?.item;
     const data = Array.isArray(raw) ? raw[0] : raw;
 
-    if (!data) return NextResponse.json({ opentime: '', restdate: '' });
+    if (!data) return NextResponse.json({ opentime: '', restdate: '', reservationUrl: '', firstMenu: '' });
 
-    let opentime = '';
-    let restdate = '';
+    let opentime       = '';
+    let restdate       = '';
+    let reservationUrl = '';
+    let firstMenu      = '';
 
     switch (contentTypeId) {
       case '39': // 음식점
-        opentime = data.opentimefood  || '';
-        restdate = data.restdatefood  || '';
+        opentime       = data.opentimefood    || '';
+        restdate       = data.restdatefood    || '';
+        reservationUrl = data.reservationurl  || '';
+        firstMenu      = data.firstmenu       || data.treatmenu || '';
         break;
       case '32': // 숙박
         {
           const ci = data.checkintime  || '';
           const co = data.checkouttime || '';
-          opentime = ci || co ? `체크인 ${ci || '-'} / 체크아웃 ${co || '-'}` : '';
-          restdate = '';
+          opentime       = ci || co ? `체크인 ${ci || '-'} / 체크아웃 ${co || '-'}` : '';
+          reservationUrl = data.reservationurl || '';
         }
         break;
       case '28': // 레포츠
@@ -75,7 +79,7 @@ export async function GET(req: NextRequest) {
         restdate = data.restdate  || '';
     }
 
-    return NextResponse.json({ opentime, restdate }, {
+    return NextResponse.json({ opentime, restdate, reservationUrl, firstMenu }, {
       headers: { 'Cache-Control': 's-maxage=3600, stale-while-revalidate=1800' },
     });
 

@@ -68,20 +68,29 @@ export async function POST(req: NextRequest) {
   const {
     eventTitle, region, venue, date, sport,
     nearbySpots,
+    forecasts  = [],           // 날씨 예보 배열
     role       = 'audience',   // player | cheerer | audience | traveler
     companion  = 'couple',     // solo | couple | family | group
     headcount  = 2,
     budget     = 'mid',        // low | mid | high
   } = await req.json();
 
-  // ── TourAPI 데이터 (운영시간 포함) ──
+  // ── TourAPI 데이터 (운영시간 + 좌표 포함) ──
   const spotsText = nearbySpots?.length > 0
-    ? nearbySpots.map((s: {name:string; addr:string; type:string; opentime?:string; dist?:number}) => {
+    ? nearbySpots.map((s: {name:string; addr:string; type:string; opentime?:string; dist?:number; lat?:number; lng?:number}) => {
         const dist  = s.dist  ? ` (${s.dist < 1000 ? Math.round(s.dist)+'m' : (s.dist/1000).toFixed(1)+'km'})` : '';
         const hours = s.opentime ? ` ⏰${s.opentime}` : '';
-        return `- [${s.type}] ${s.name}${dist} : ${s.addr}${hours}`;
+        const coord = (s.lat && s.lng) ? ` [${s.lat.toFixed(5)},${s.lng.toFixed(5)}]` : '';
+        return `- [${s.type}] ${s.name}${dist}${coord} : ${s.addr}${hours}`;
       }).join('\n')
     : '- 정보 없음 (지역 일반 추천 활용)';
+
+  // ── 날씨 예보 블록 ──
+  const weatherText = forecasts?.length > 0
+    ? forecasts.map((f: {label:string; icon:string; text:string; temp_max:number; temp_min:number; precip:number; indoor:boolean}) =>
+        `${f.label}(${f.icon}${f.text} 최고${f.temp_max}°/최저${f.temp_min}°${f.precip>0?` 강수${f.precip}mm`:''})${f.indoor?' → 실내 장소 우선':''}`
+      ).join(' | ')
+    : '예보 없음 (날씨 무관 추천)';
 
   const roleCtx    = ROLE_CONTEXT[role]            || ROLE_CONTEXT['audience'];
   const sportCtx   = SPORT_CONTEXT[sport]          || '';
@@ -117,8 +126,12 @@ ${sportCtx || '해당 없음'}
 ━━━ 동행 유형 고려사항 ━━━
 ${companionCtx}
 
+━━━ 대회 날짜 날씨 예보 ━━━
+${weatherText}
+날씨가 나쁜 날(🌧️/🌨️/⛈️)에는 반드시 실내 장소 위주로 구성하세요.
+
 ━━━ 주변 실제 관광지 (한국관광공사 TourAPI) ━━━
-아래 장소들은 대회장 주변의 실제 데이터입니다. 운영시간을 반드시 고려하세요.
+아래 장소들은 대회장 주변의 실제 데이터입니다. 운영시간·좌표 반드시 고려하세요.
 ${spotsText}
 
 ━━━ 출력 규칙 ━━━
@@ -143,8 +156,14 @@ ${spotsText}
           "duration": "약X시간",
           "tip": "실용적 팁 (20자)",
           "type": "관광지|음식점|숙박|카페|레포츠|기타",
-          "opentime": "운영시간 (TourAPI 있으면 그대로, 없으면 일반적 시간대)"
+          "opentime": "운영시간",
+          "lat": 37.12345,
+          "lng": 127.12345,
+          "menu": "음식점이면 추천 메뉴 1~3가지 (예: 삼겹살 1인분+된장찌개), 아니면 null",
+          "best_time": "음식점이면 최적 방문·예약 시간 (예: 11:30 오픈런 추천 / 저녁 6시 예약 필수), 아니면 null"
         }
+주의: lat/lng는 TourAPI 장소 좌표 그대로. 모르는 장소면 null.
+음식점은 반드시 menu와 best_time을 채울 것.
       ]
     },
     {"label":"대회 당일","time":"경기 전후","places":[...]},
@@ -161,7 +180,13 @@ ${spotsText}
     }
   },
   "sport_tip": "종목 특화 꿀팁 (30자)",
-  "tip": "전체 여행 핵심 팁 (30자)"
+  "tip": "전체 여행 핵심 팁 (30자)",
+  "local_food": {
+    "dish": "${region} 대표 향토 음식 이름",
+    "desc": "이 음식의 특징과 꼭 먹어야 하는 이유 (40자)",
+    "where": "대표 맛집 또는 먹을 수 있는 장소 (실제 존재하는 곳)",
+    "menu_tip": "주문 팁 (예: 2인 기준 소+국밥 조합 추천)"
+  }
 }`;
 
   const GEMINI_KEY = process.env.GEMINI_API_KEY;
