@@ -30,9 +30,9 @@ interface Props {
 }
 
 export function RouteMap({ days, venueLat, venueLng, venueName }: Props) {
-  const mapRef  = useRef<HTMLDivElement>(null);
+  const mapRef   = useRef<HTMLDivElement>(null);
+  const mapObjRef = useRef<any>(null);
   const [loaded, setLoaded] = useState(false);
-  const [inited, setInited] = useState(false);
 
   // ── SDK 로드 (이미 로드됐으면 재사용) ──
   useEffect(() => {
@@ -51,18 +51,31 @@ export function RouteMap({ days, venueLat, venueLng, venueName }: Props) {
     document.head.appendChild(script);
   }, []);
 
-  // ── 지도 초기화 & 경로 렌더링 ──
+  // ── 지도 초기화 & 경로 렌더링 (days 바뀌면 재렌더) ──
   useEffect(() => {
-    if (!loaded || !mapRef.current || inited) return;
-    setInited(true);
+    if (!loaded || !mapRef.current) return;
 
     const kakao = window.kakao;
-    const map   = new kakao.maps.Map(mapRef.current, {
-      center: new kakao.maps.LatLng(venueLat, venueLng),
-      level:  7,
-    });
-    map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
 
+    // 기존 지도 재사용 or 새로 생성
+    let map = mapObjRef.current;
+    if (!map) {
+      map = new kakao.maps.Map(mapRef.current, {
+        center: new kakao.maps.LatLng(venueLat, venueLng),
+        level:  7,
+      });
+      map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+      mapObjRef.current = map;
+    } else {
+      // 오버레이/폴리라인 초기화를 위해 지도 컨테이너 비우고 재생성
+      mapObjRef.current = null;
+      map = new kakao.maps.Map(mapRef.current, {
+        center: new kakao.maps.LatLng(venueLat, venueLng),
+        level:  7,
+      });
+      map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+      mapObjRef.current = map;
+    }
     // ── 대회장 마커 ──
     const venueEl = document.createElement('div');
     venueEl.innerHTML = `
@@ -157,7 +170,7 @@ export function RouteMap({ days, venueLat, venueLng, venueName }: Props) {
       allCoords.forEach(c => bounds.extend(c));
       map.setBounds(bounds, 60);
     }
-  }, [loaded, days, venueLat, venueLng, venueName]);
+  }, [loaded, days, venueLat, venueLng, venueName]); // days 변경 시 재렌더링
 
   return (
     <div className="mb-4">

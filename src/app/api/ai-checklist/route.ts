@@ -2,25 +2,32 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-1.5-flash', 'gemini-1.5-flash-8b'];
 
-async function callGemini(apiKey: string, prompt: string) {
+async function callGemini(apiKey: string, prompt: string, maxTokens = 2000) {
   for (const model of GEMINI_MODELS) {
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.6, maxOutputTokens: 2000 },
-          }),
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.6, maxOutputTokens: maxTokens },
+            }),
+          }
+        );
+        if (res.status === 429 || res.status === 503) {
+          await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+          continue;
         }
-      );
-      if (!res.ok) continue;
-      const data = await res.json();
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      if (text) return { text, model };
-    } catch { continue; }
+        if (!res.ok) break;
+        const data = await res.json();
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (text) return { text, model };
+        break;
+      } catch { continue; }
+    }
   }
   throw new Error('Gemini 호출 실패');
 }
@@ -28,8 +35,9 @@ async function callGemini(apiKey: string, prompt: string) {
 function extractJSON(text: string) {
   const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/);
   if (fence) return fence[1].trim();
-  const brace = text.match(/(\{[\s\S]*\})/);
-  if (brace) return brace[1].trim();
+  const start = text.indexOf('{');
+  const end   = text.lastIndexOf('}');
+  if (start !== -1 && end > start) return text.slice(start, end + 1);
   return text.trim();
 }
 

@@ -63,7 +63,7 @@ export async function GET(req: NextRequest) {
     url.searchParams.set('start_date',      startDate);
     url.searchParams.set('end_date',        endDate);
 
-    const res = await fetch(url.toString(), { next: { revalidate: 3600 } });
+    const res = await fetch(url.toString(), { cache: 'no-store' });
     if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
 
     const json  = await res.json();

@@ -2,25 +2,32 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-1.5-flash', 'gemini-1.5-flash-8b'];
 
-async function callGemini(apiKey: string, prompt: string): Promise<{ text: string; model: string }> {
+async function callGemini(apiKey: string, prompt: string, maxTokens = 3000): Promise<{ text: string; model: string }> {
   for (const model of GEMINI_MODELS) {
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.7, maxOutputTokens: 3000 },
-          }),
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.7, maxOutputTokens: maxTokens },
+            }),
+          }
+        );
+        if (res.status === 429 || res.status === 503) {
+          await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+          continue;
         }
-      );
-      if (!res.ok) continue;
-      const data = await res.json();
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      if (text) return { text, model };
-    } catch { continue; }
+        if (!res.ok) break;
+        const data = await res.json();
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (text) return { text, model };
+        break;
+      } catch { continue; }
+    }
   }
   throw new Error('모든 Gemini 모델 호출 실패');
 }
@@ -28,8 +35,10 @@ async function callGemini(apiKey: string, prompt: string): Promise<{ text: strin
 function extractJSON(text: string): string {
   const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/);
   if (fence) return fence[1].trim();
-  const brace = text.match(/(\{[\s\S]*\})/);
-  if (brace) return brace[1].trim();
+  // 가장 바깥 { } 추출
+  const start = text.indexOf('{');
+  const end   = text.lastIndexOf('}');
+  if (start !== -1 && end > start) return text.slice(start, end + 1);
   return text.trim();
 }
 

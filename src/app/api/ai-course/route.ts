@@ -135,12 +135,14 @@ ${weatherText}
 ${spotsText}
 
 ━━━ 출력 규칙 ━━━
-1. 반드시 JSON만 출력 (다른 텍스트 없음)
+1. 반드시 JSON만 출력 (마크다운·설명 텍스트 없음)
 2. days는 정확히 3개: ["전날 준비", "대회 당일", "다음날 귀가"]
 3. 각 day의 places는 2~3개
 4. TourAPI 장소를 최대한 활용, 없으면 지역 대표 장소로
 5. 운영시간·휴무일 감안하여 현실적인 일정
 6. 비용은 ${headcount}명 기준으로 계산
+7. lat/lng: TourAPI 제공 좌표 그대로 사용, 모르는 장소면 null
+8. 음식점·카페는 반드시 menu와 best_time 필드를 채울 것
 
 {
   "intro": "15자 이내 코스 한줄 소개",
@@ -156,14 +158,12 @@ ${spotsText}
           "duration": "약X시간",
           "tip": "실용적 팁 (20자)",
           "type": "관광지|음식점|숙박|카페|레포츠|기타",
-          "opentime": "운영시간",
+          "opentime": "운영시간 (모르면 빈 문자열)",
           "lat": 37.12345,
           "lng": 127.12345,
-          "menu": "음식점이면 추천 메뉴 1~3가지 (예: 삼겹살 1인분+된장찌개), 아니면 null",
-          "best_time": "음식점이면 최적 방문·예약 시간 (예: 11:30 오픈런 추천 / 저녁 6시 예약 필수), 아니면 null"
+          "menu": "음식점·카페면 추천 메뉴 1~3가지, 아니면 null",
+          "best_time": "음식점·카페면 최적 방문 시간, 아니면 null"
         }
-주의: lat/lng는 TourAPI 장소 좌표 그대로. 모르는 장소면 null.
-음식점은 반드시 menu와 best_time을 채울 것.
       ]
     },
     {"label":"대회 당일","time":"경기 전후","places":[...]},
@@ -207,7 +207,7 @@ ${spotsText}
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_KEY },
             body: JSON.stringify({
               contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { maxOutputTokens: 2000, temperature: 0.6 },
+              generationConfig: { maxOutputTokens: 3500, temperature: 0.6 },
             }),
           }
         );

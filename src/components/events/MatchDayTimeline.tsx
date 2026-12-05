@@ -45,7 +45,6 @@ export function MatchDayTimeline({ eventTitle, region, venue, date, sport, lat, 
   const [headcount,setHeadcount]  = useState(2);
   const [startTime,setStartTime]  = useState('14:00');
   const [expanded, setExpanded]   = useState(true);
-  const [open,     setOpen]       = useState(false);
 
   const generate = async () => {
     setLoading(true); setError('');
@@ -67,7 +66,6 @@ export function MatchDayTimeline({ eventTitle, region, venue, date, sport, lat, 
       const data = await res.json();
       if (!data.ok) throw new Error(data.error);
       setTimeline(data.timeline);
-      setOpen(true);
     } catch { setError('타임라인 생성 중 오류가 발생했어요. 다시 시도해주세요.'); }
     finally { setLoading(false); }
   };
