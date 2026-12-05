@@ -68,11 +68,12 @@ export async function POST(req: NextRequest) {
   const {
     eventTitle, region, venue, date, sport,
     nearbySpots,
-    forecasts  = [],           // 날씨 예보 배열
-    role       = 'audience',   // player | cheerer | audience | traveler
-    companion  = 'couple',     // solo | couple | family | group
-    headcount  = 2,
-    budget     = 'mid',        // low | mid | high
+    forecasts      = [],           // 날씨 예보 배열
+    role           = 'audience',   // player | cheerer | audience | traveler
+    companion      = 'couple',     // solo | couple | family | group
+    headcount      = 2,
+    budget         = 'mid',        // low | mid | high
+    userPrefsPrompt = '',           // 사용자 선호 (PrefsPanel에서 주입)
   } = await req.json();
 
   // ── TourAPI 데이터 (운영시간 + 좌표 포함) ──
@@ -125,6 +126,9 @@ ${sportCtx || '해당 없음'}
 
 ━━━ 동행 유형 고려사항 ━━━
 ${companionCtx}
+
+━━━ 사용자 개인 선호 ━━━
+${userPrefsPrompt || '(설정 없음)'}
 
 ━━━ 대회 날짜 날씨 예보 ━━━
 ${weatherText}

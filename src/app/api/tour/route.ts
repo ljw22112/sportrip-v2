@@ -11,6 +11,26 @@ import { NextRequest, NextResponse } from 'next/server';
 const SERVICE_KEY = process.env.TOUR_API_KEY || '';
 const BASE_URL    = 'https://apis.data.go.kr/B551011/KorService1/locationBasedList1';
 
+// ── 모듈 레벨 캐시 (1시간 TTL) ──
+interface CacheEntry { data: any; expiresAt: number; }
+const TOUR_CACHE = new Map<string, CacheEntry>();
+const CACHE_TTL  = 60 * 60 * 1000; // 1시간 (ms)
+
+function getCached(key: string): any | null {
+  const entry = TOUR_CACHE.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) { TOUR_CACHE.delete(key); return null; }
+  return entry.data;
+}
+function setCache(key: string, data: any): void {
+  // 캐시 최대 200개 — 오래된 것부터 삭제
+  if (TOUR_CACHE.size >= 200) {
+    const oldest = [...TOUR_CACHE.entries()].sort((a,b) => a[1].expiresAt - b[1].expiresAt)[0];
+    if (oldest) TOUR_CACHE.delete(oldest[0]);
+  }
+  TOUR_CACHE.set(key, { data, expiresAt: Date.now() + CACHE_TTL });
+}
+
 // 콘텐츠 타입별 최적 반경 (레포츠·숙박은 넓게, 음식점은 좁게)
 const TYPE_RADIUS: Record<string, number> = {
   '12': 15000, // 관광지 15km
@@ -37,6 +57,15 @@ export async function GET(req: NextRequest) {
 
   if (!SERVICE_KEY) {
     return NextResponse.json({ error: 'TOUR_API_KEY 미설정', items: [] }, { status: 200 });
+  }
+
+  // ── 캐시 조회 ──
+  const cacheKey = `tour:${lat}:${lng}:${contentType}:${rows}:${barrierFree}`;
+  const cached = getCached(cacheKey);
+  if (cached) {
+    return NextResponse.json({ ...cached, source: 'cache' }, {
+      headers: { 'Cache-Control': 'no-store' }
+    });
   }
 
   try {
@@ -83,6 +112,9 @@ export async function GET(req: NextRequest) {
       contentId:  item.contentid  || '',
       typeId:     item.contenttypeid || contentType,
     }));
+
+    // ── 캐시 저장 ──
+    setCache(cacheKey, { items: result });
 
     return NextResponse.json({ items: result, source: 'tourapi' }, {
       headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' }

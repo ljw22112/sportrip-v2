@@ -154,8 +154,8 @@ const COMPANION_TYPE_BOOST: Record<CompanionType, Record<string, number>> = {
 
 function getTemplates(sport?: string): { day: Template[]; night: Template[] } {
   return {
-    day:   (sport && SPORT_DAY_TEMPLATES[sport])   ?? BASE_DAY,
-    night: (sport && SPORT_NIGHT_TEMPLATES[sport]) ?? BASE_NIGHT,
+    day:   (sport ? SPORT_DAY_TEMPLATES[sport]   : undefined) ?? BASE_DAY,
+    night: (sport ? SPORT_NIGHT_TEMPLATES[sport] : undefined) ?? BASE_NIGHT,
   };
 }
 

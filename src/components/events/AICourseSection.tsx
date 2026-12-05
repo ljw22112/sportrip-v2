@@ -4,6 +4,8 @@ import { Sparkles, Clock, Lightbulb, ChevronDown, ChevronUp, RefreshCw,
          Wallet, Users, Trophy, UtensilsCrossed, CalendarClock, ExternalLink,
          MessageCircle, Send, CheckCircle } from 'lucide-react';
 import { RouteMap, RouteDay } from '@/components/events/RouteMap';
+import { PrefsPanel } from '@/components/events/PrefsPanel';
+import { loadPrefs, prefsToPrompt, UserPrefs } from '@/lib/userPrefs';
 
 // ───────── 타입 ─────────
 interface Place {
@@ -90,6 +92,9 @@ export function AICourseSection({ eventTitle, region, venue, date, sport, lat, l
   const [headcount, setHeadcount] = useState(2);
   const [budget,    setBudget]    = useState<BudgetType>('mid');
 
+  // 사용자 선호
+  const [userPrefs,  setUserPrefs]  = useState<UserPrefs|null>(null);
+
   // 채팅 수정
   const [chatMsg,    setChatMsg]    = useState('');
   const [chatLoading,setChatLoading]= useState(false);
@@ -139,10 +144,13 @@ export function AICourseSection({ eventTitle, region, venue, date, sport, lat, l
         })(),
       ]);
 
+      const prefs = userPrefs ?? loadPrefs();
+      const userPrefsPrompt = prefsToPrompt(prefs);
       const res = await fetch('/api/ai-course', {
         method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({ eventTitle, region, venue, date, sport,
-          nearbySpots, forecasts:fetchedForecasts, role, companion, headcount, budget }),
+          nearbySpots, forecasts:fetchedForecasts, role, companion, headcount, budget,
+          userPrefsPrompt }),
       });
       const data = await res.json();
       if (!data.ok) throw new Error(data.error||'AI 응답 오류');
@@ -190,6 +198,11 @@ export function AICourseSection({ eventTitle, region, venue, date, sport, lat, l
       <p className="text-[13px] text-muted mb-4">
         역할·동행·예산에 맞게 대회 일정 전후 여행 코스 + 식당 예약 연동까지 설계합니다.
       </p>
+
+      {/* ── 선호 설정 패널 ── */}
+      <div className="mb-4">
+        <PrefsPanel onChange={p => setUserPrefs(p)} />
+      </div>
 
       {/* ── 선택 화면 ── */}
       {!generated ? (

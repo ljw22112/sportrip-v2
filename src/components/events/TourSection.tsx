@@ -7,6 +7,8 @@ import { MapPin, Phone, ExternalLink, ChevronDown, ChevronUp } from 'lucide-reac
 interface ApiSpot {
   name: string; addr: string; tel: string;
   dist: number; img: string; url: string; desc: string;
+  type?: SpotType;
+  contentId?: string; typeId?: string;
 }
 
 // contentTypeId → SpotType 매핑
@@ -46,7 +48,7 @@ export function TourSection({ title, icon, sampleItems, lat, lng, contentTypeId,
           const spotType = TYPE_TO_SPOT[contentTypeId] ?? 'attraction';
           const withType = data.items.map((it: ApiSpot) => ({ ...it, type: spotType }));
           const ranked = rankSpots(withType, qState, sport);
-          setApiItems(ranked);
+          setApiItems(ranked as ApiSpot[]);
           setSource('api');
         } else setSource('sample');
       } catch { setSource('error'); }

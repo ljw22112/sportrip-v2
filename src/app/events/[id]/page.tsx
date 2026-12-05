@@ -11,6 +11,8 @@ import { getSportInfo } from '@/lib/sports';
 import { ShareButton } from '@/components/events/ShareButton';
 import { BackButton } from '@/components/events/BackButton';
 import { SaveButton } from '@/components/events/SaveButton';
+import { RelatedEvents } from '@/components/events/RelatedEvents';
+import { TransitGuide } from '@/components/events/TransitGuide';
 import { ExternalLink, MapPin, Calendar, Users } from 'lucide-react';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -196,6 +198,14 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
                 lng={ev.lng}
               />
               <div className="border-t border-border my-6"/>
+              {/* 교통편 안내 */}
+              <TransitGuide
+                region={ev.region}
+                venue={ev.venue}
+                eventTitle={ev.title}
+                date={ev.start}
+              />
+              <div className="border-t border-border my-6"/>
               <h2 className="text-[22px] font-extrabold tracking-tight mb-5">주변 관광 정보</h2>
               <TourSection title="행사·축제" icon="🎊" sampleItems={tour.festival} lat={ev.lat} lng={ev.lng} contentTypeId="15" sport={ev.sport}/>
               <TourSection title="역사 관광지" icon="🏛️" sampleItems={tour.attraction} lat={ev.lat} lng={ev.lng} contentTypeId="12" sport={ev.sport}/>
@@ -216,7 +226,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
           </div>
 
           {/* ── 우측 사이드 (데스크톱) ── */}
-          <aside className="hidden md:block sticky top-6">
+          <aside className="hidden md:block sticky top-6 space-y-6">
             <div className="border-2 border-border rounded-2xl overflow-hidden">
               {/* 종목 캐릭터 카드 */}
               <div className="aspect-square flex flex-col items-center justify-center bg-white border-b-2 border-border relative"
@@ -253,6 +263,14 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
                 </div>
               </div>
             </div>
+
+            {/* 연계 대회 추천 */}
+            <RelatedEvents
+              currentId={ev.id}
+              region={ev.region}
+              date={ev.start}
+              sport={ev.sport}
+            />
           </aside>
         </div>
       </main>
